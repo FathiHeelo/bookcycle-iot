@@ -1,0 +1,15 @@
+{
+  "device": "BookCycle Locker L01",
+  "dashboard": "BookCycle Locker Monitor",
+  "alias": "L01",
+  "widgets": [
+    {"title":"Sensor distance","type":"time-series line chart","keys":["distance_cm"],"unit":"cm","timeWindow":"last 15 minutes"},
+    {"title":"Presence","type":"latest value card","keys":["presence","sensor_valid"]},
+    {"title":"Door","type":"latest value card","keys":["door"]},
+    {"title":"Connectivity and health","type":"latest value cards","keys":["online","health","available"]},
+    {"title":"Operation and lock command","type":"latest value cards","keys":["operation","lock_commanded"]},
+    {"title":"Alerts","type":"latest value indicator","keys":["alert"]},
+    {"title":"Message history","type":"time-series table","keys":["seq","boot_id","session_id","presence","door","health","available"]}
+  ],
+  "notes": "Manual dashboard configuration specification, not a ThingsBoard server-exported dashboard. Values are monitoring only."
+}
