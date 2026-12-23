@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BookCycle IoT — Integration console</title>
+<style>
+:root{font:16px/1.5 system-ui,sans-serif;color:#163129;background:#f3f6f3}*{box-sizing:border-box}body{max-width:760px;margin:0 auto;padding:22px}h1{font-size:1.65rem;margin:0 0 4px}h2{font-size:1.05rem;margin:0 0 12px}section{background:white;border:1px solid #d4dfd8;border-radius:12px;padding:18px;margin:16px 0}label{display:block;font-weight:600;font-size:.85rem;margin:10px 0 4px}input,select,button{font:inherit;padding:10px;border-radius:8px;border:1px solid #b5c6bd;width:100%}button{margin-top:12px;cursor:pointer;background:#166c48;color:white;border:none;font-weight:650}button:disabled{background:#8a9a92;cursor:not-allowed}pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.82rem;background:#f3f6f3;padding:10px;border-radius:8px}ul{padding:0;list-style:none}li{padding:8px;border-bottom:1px solid #d4dfd8}small{color:#50645b}#status{font-weight:bold}#notice{min-height:1.5em;color:#704b12}a{color:#166c48}</style>
+<header><h1>BookCycle IoT</h1><small>Local integration console · virtual locker L01 · mock users only</small></header>
+<section><h2>Locker status</h2><div id="status" role="status">Connecting…</div><p id="details"></p><a href="https://wokwi.com/projects/484236865525378049" target="_blank" rel="noopener">Open shared Wokwi simulation</a></section>
+<section><h2>Request an operation</h2>
+<label for="student">Mock student</label><select id="student"><option value="student-01">Student 01</option><option value="student-02">Student 02</option><option value="student-03">Student 03</option></select>
+<label for="qr">Locker QR value</label><input id="qr" value="L01" maxlength="40">
+<label for="title">Draft title (one item)</label><input id="title" placeholder="Calculus" maxlength="120">
+<label for="category">Category</label><select id="category"><option>Book</option><option>Calculator</option><option>Equipment</option></select>
+<button id="draft">Create draft</button><small id="draftId">No draft yet.</small><button id="deposit" disabled>Request deposit</button>
+<h2 style="margin-top:20px">Available listing</h2><ul id="listings"></ul>
+<div id="notice" role="status" aria-live="polite"></div><pre id="operation">No operation yet.</pre>
+</section>
+<section><h2>Explicit manual recovery</h2><small>Use only after checking the current virtual locker and the pending operation.</small>
+<label for="presence">Verified presence</label><select id="presence"><option value="EMPTY">Empty</option><option value="PRESENT">Present</option></select>
+<label for="note">Review reason</label><input id="note" maxlength="400" placeholder="Verified that the book is present">
+<button id="review" disabled>Confirm reviewed snapshot</button></section>
+<section><h2>Recent events</h2><pre id="logs">Waiting…</pre></section>
+<script type="module" src="./demo.mjs"></script>
+</html>
