@@ -1,0 +1,73 @@
+#include "../LockerLogic.h"
+#include <cassert>
+#include <iostream>
+
+int main() {
+  const Sensors empty{true,false,false}, occupied{true,true,false};
+  const Sensors openEmpty{true,false,true}, openOccupied{true,true,true};
+  const Sensors invalid{false,false,false};
+  LockerLogic locker;
+  assert(locker.requestAccess(empty,false,0)==Event::Denied);
+  assert(locker.reconcile(empty,false,false)==Event::RecoveryComplete);
+  assert(locker.requestAccess(empty,true,100)==Event::Denied);
+  assert(locker.requestAccess(empty,false,100)==Event::DepositStarted);
+  assert(locker.requestAccess(empty,false,110)==Event::Denied);
+  locker.update(openEmpty,200);
+  locker.update(openOccupied,300);
+  locker.update(occupied,400);
+  assert(locker.update(occupied,1000)==Event::Deposited);
+  assert(locker.available(occupied));
+  std::cout<<"PASS deposit, wrong intent, concurrent access\n";
+  locker.requestAccess(occupied,true,1100);
+  locker.update(openOccupied,1200);
+  locker.update(openEmpty,1300);
+  locker.update(empty,1400);
+  assert(locker.update(empty,2000)==Event::Collected);
+  std::cout<<"PASS pickup\n";
+  locker.requestAccess(empty,false,2100);
+  locker.update(openEmpty,2200);
+  assert(locker.alert(openEmpty,32200));
+  assert(!locker.lockedCommand());
+  locker.update(empty,33000);
+  assert(locker.update(empty,33600)==Event::NoChange);
+  assert(!locker.alert(empty,33600));
+  std::cout<<"PASS threshold, return to normal, no change\n";
+  locker.requestAccess(empty,false,34000);
+  assert(locker.update(empty,46000)==Event::OpenTimeout);
+  assert(!locker.available(empty));
+  assert(locker.reconcile(empty,false,false)==Event::Denied);
+  assert(locker.reconcile(empty,false,true)==Event::RecoveryComplete);
+  std::cout<<"PASS timeout requires explicit review\n";
+  locker.update(invalid,47000);
+  assert(!locker.alert(invalid,47300));
+  assert(locker.update(invalid,47750)==Event::SensorFault);
+  assert(!locker.available(empty));
+  locker.reconcile(empty,false,true);
+  std::cout<<"PASS sustained sensor fault and transient grace\n";
+  locker.requestAccess(empty,false,48000);
+  locker.update(openOccupied,48100);
+  assert(locker.connectionLost()==Event::RecoveryRequired);
+  assert(!locker.lockedCommand());
+  locker.update(occupied,48200);
+  assert(locker.update(occupied,48800)==Event::RecoveryRequired);
+  assert(!locker.available(occupied));
+  assert(locker.reconcile(occupied,true,false)==Event::Denied);
+  assert(locker.reconcile(occupied,false,true)==Event::Denied);
+  assert(locker.reconcile(occupied,true,true)==Event::RecoveryComplete);
+  std::cout<<"PASS interrupted operation requires matching reviewed snapshot\n";
+  assert(locker.update(empty,49000)==Event::InventoryMismatch);
+  assert(!locker.available(empty));
+  std::cout<<"PASS inventory mismatch\n";
+  LockerLogic reboot;
+  assert(!reboot.available(occupied));
+  assert(reboot.reconcile(openOccupied,true,true)==Event::Denied);
+  assert(reboot.reconcile(occupied,true,false)==Event::RecoveryComplete);
+  std::cout<<"PASS reboot starts unsynced; door must be closed\n";
+  locker.reconcile(empty,false,true);
+  locker.requestAccess(empty,false,50000);
+  locker.update(openEmpty,50100);
+  locker.update(invalid,50200);
+  assert(locker.update(invalid,53200)==Event::SensorFault);
+  assert(!locker.available(empty));
+  std::cout<<"PASS invalid completion never confirms deposit\n";
+}
