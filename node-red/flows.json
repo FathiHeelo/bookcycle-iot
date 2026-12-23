@@ -1,0 +1,500 @@
+[
+  {
+    "id": "bookcycle-routing",
+    "type": "tab",
+    "label": "03 · MQTT routing + automation",
+    "disabled": false,
+    "info": "BookCycle IoT virtual locker only."
+  },
+  {
+    "id": "broker-config",
+    "type": "mqtt-broker",
+    "name": "BookCycle simulation broker",
+    "broker": "${MQTT_HOST}",
+    "port": "${MQTT_PORT}",
+    "clientid": "",
+    "autoConnect": true,
+    "usetls": false,
+    "protocolVersion": "4",
+    "keepalive": "15",
+    "cleansession": true,
+    "autoUnsubscribe": true,
+    "birthTopic": "",
+    "birthQos": "0",
+    "birthPayload": "",
+    "closeTopic": "",
+    "closeQos": "0",
+    "closePayload": "",
+    "willTopic": "",
+    "willQos": "0",
+    "willPayload": ""
+  },
+  {
+    "id": "mqtt-device-in",
+    "type": "mqtt in",
+    "z": "bookcycle-routing",
+    "name": "Wokwi messages",
+    "topic": "bookcycle/demo-484236865525378049/locker/L01/#",
+    "qos": "1",
+    "datatype": "utf8",
+    "broker": "broker-config",
+    "nl": false,
+    "rap": true,
+    "rh": 0,
+    "inputs": 0,
+    "x": 130,
+    "y": 100,
+    "wires": [
+      [
+        "route-device"
+      ]
+    ]
+  },
+  {
+    "id": "route-device",
+    "z": "bookcycle-routing",
+    "type": "function",
+    "name": "Validate & route",
+    "func": "\nconst prefix = \"bookcycle/demo-484236865525378049/locker/L01/\";\nif (!msg.topic?.startsWith(prefix) || msg.retain) return null;\nconst kind = msg.topic.slice(prefix.length);\nif (![\"telemetry\",\"heartbeat\",\"event\",\"ack\",\"sync\",\"status\"].includes(kind)) return null;\nlet payload = msg.payload;\nif (Buffer.isBuffer(payload)) payload = payload.toString(\"utf8\");\nif (kind !== \"status\" && typeof payload === \"string\") {\n    try { payload = JSON.parse(payload); } catch { return null; }\n}\nif (kind !== \"status\" && (!payload || payload.locker_id !== \"L01\")) return null;\nreturn { envelope:{kind,payload} };\n",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 335,
+    "y": 100,
+    "wires": [
+      [
+        "queue-ingress"
+      ]
+    ]
+  },
+  {
+    "id": "queue-ingress",
+    "z": "bookcycle-routing",
+    "type": "function",
+    "name": "Ordered ingest queue",
+    "func": "\n// Send messages to the backend sequentially to preserve device order.\nlet queue = flow.get(\"ingressQueue\") || [];\nlet busy = flow.get(\"ingressBusy\") || false;\nif (msg.done) busy = false;\nelse if (msg.envelope) {\n    if (queue.length >= 128) {\n        node.warn(\"Ingress queue full: packet gap will require reconciliation\");\n        return null;\n    }\n    queue.push(msg.envelope);\n}\nlet next = null;\nif (!busy && queue.length) {\n    busy = true;\n    next = {url:(env.get(\"BOOKCYCLE_API_URL\") || \"http://127.0.0.1:3001\") + \"/iot/messages\",\n        headers:{\"Content-Type\":\"application/json\"}, payload:queue.shift(), requestTimeout:3500};\n}\nflow.set(\"ingressQueue\",queue);\nflow.set(\"ingressBusy\",busy);\nreturn next;\n",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 545,
+    "y": 100,
+    "wires": [
+      [
+        "api-ingress"
+      ]
+    ]
+  },
+  {
+    "id": "api-ingress",
+    "z": "bookcycle-routing",
+    "type": "http request",
+    "name": "POST /iot/messages",
+    "method": "POST",
+    "ret": "obj",
+    "paytoqs": "ignore",
+    "url": "",
+    "tls": "",
+    "persist": false,
+    "proxy": "",
+    "insecureHTTPParser": false,
+    "authType": "",
+    "senderr": false,
+    "headers": [],
+    "x": 755,
+    "y": 100,
+    "wires": [
+      [
+        "finish-ingress"
+      ]
+    ]
+  },
+  {
+    "id": "finish-ingress",
+    "z": "bookcycle-routing",
+    "type": "function",
+    "name": "Release queue / monitor",
+    "func": "\nconst response = msg.payload;\nif (msg.statusCode !== 200 || !response || !response.accepted) {\n    if (msg.statusCode !== 200) node.warn(\"Backend ingress failed: \" + (msg.statusCode || \"transport\"));\n    return [{done:true},null];\n}\nreturn [{done:true}, response.observation ? {payload:response.observation} : null];\n",
+    "outputs": 2,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 970,
+    "y": 100,
+    "wires": [
+      [
+        "queue-ingress"
+      ],
+      [
+        "monitor-out"
+      ]
+    ]
+  },
+  {
+    "id": "catch-ingress",
+    "z": "bookcycle-routing",
+    "type": "catch",
+    "name": "Ingest HTTP failure",
+    "scope": [
+      "api-ingress"
+    ],
+    "uncaught": false,
+    "x": 315,
+    "y": 170,
+    "wires": [
+      [
+        "ingress-error"
+      ]
+    ]
+  },
+  {
+    "id": "ingress-error",
+    "z": "bookcycle-routing",
+    "type": "function",
+    "name": "Release after error",
+    "func": "node.warn(\"Backend transport error\"); return {done:true};",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 545,
+    "y": 170,
+    "wires": [
+      [
+        "queue-ingress"
+      ]
+    ]
+  },
+  {
+    "id": "mqtt-state",
+    "type": "status",
+    "z": "bookcycle-routing",
+    "name": "MQTT connection state",
+    "scope": [
+      "mqtt-device-in",
+      "mqtt-command-out"
+    ],
+    "x": 155,
+    "y": 250,
+    "wires": [
+      [
+        "track-mqtt"
+      ]
+    ]
+  },
+  {
+    "id": "track-mqtt",
+    "z": "bookcycle-routing",
+    "type": "function",
+    "name": "Record link status",
+    "func": "\nconst id = msg.status?.source?.id;\nif (!id) return null;\nconst status = flow.get(\"mqttStatus\") || {};\nstatus[id] = msg.status.fill === \"green\";\nflow.set(\"mqttStatus\",status);\nreturn null;\n",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 380,
+    "y": 250,
+    "wires": [
+      []
+    ]
+  },
+  {
+    "id": "dispatch-timer",
+    "z": "bookcycle-routing",
+    "type": "inject",
+    "name": "Poll backend every .5s",
+    "props": [
+      {
+        "p": "payload"
+      }
+    ],
+    "repeat": "0.5",
+    "crontab": "",
+    "once": true,
+    "onceDelay": 0.8,
+    "topic": "",
+    "payload": "",
+    "payloadType": "date",
+    "x": 150,
+    "y": 320,
+    "wires": [
+      [
+        "poll-dispatch"
+      ]
+    ]
+  },
+  {
+    "id": "poll-dispatch",
+    "z": "bookcycle-routing",
+    "type": "function",
+    "name": "Gate dispatch on MQTT",
+    "func": "\n// Do not overlap dispatch polls or claim work without a connected MQTT link.\nif (flow.get(\"dispatchBusy\")) return null;\nconst status = flow.get(\"mqttStatus\") || {};\nflow.set(\"dispatchBusy\",true);\nreturn {url:(env.get(\"BOOKCYCLE_API_URL\") || \"http://127.0.0.1:3001\") + \"/iot/dispatch\",\n    headers:{\"Content-Type\":\"application/json\"}, requestTimeout:3500,\n    payload:{mqtt_connected:status[\"mqtt-device-in\"] === true && status[\"mqtt-command-out\"] === true}};\n",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 400,
+    "y": 320,
+    "wires": [
+      [
+        "api-dispatch"
+      ]
+    ]
+  },
+  {
+    "id": "api-dispatch",
+    "z": "bookcycle-routing",
+    "type": "http request",
+    "name": "POST /iot/dispatch",
+    "method": "POST",
+    "ret": "obj",
+    "paytoqs": "ignore",
+    "url": "",
+    "tls": "",
+    "persist": false,
+    "proxy": "",
+    "insecureHTTPParser": false,
+    "authType": "",
+    "senderr": false,
+    "headers": [],
+    "x": 625,
+    "y": 320,
+    "wires": [
+      [
+        "send-command"
+      ]
+    ]
+  },
+  {
+    "id": "send-command",
+    "z": "bookcycle-routing",
+    "type": "function",
+    "name": "Route one approved command",
+    "func": "\nflow.set(\"dispatchBusy\",false);\nif (msg.statusCode !== 200 || !msg.payload) {\n    node.warn(\"Backend dispatch unavailable\");\n    return [null,null];\n}\nconst command = msg.payload.command;\nconst observation = msg.payload.observation;\nlet output = null;\nif (observation) {\n    const key = JSON.stringify([observation.online,observation.health,observation.available,observation.reason]);\n    if (key !== flow.get(\"previousMonitorStatus\")) {\n        flow.set(\"previousMonitorStatus\",key);\n        output = {payload:observation};\n    }\n}\nif (!command) return [null,output];\nif (command.topic !== \"bookcycle/demo-484236865525378049/locker/L01/command\") return [null,output];\nreturn [{topic:command.topic,payload:JSON.stringify(command.payload),qos:1,retain:false},output];\n",
+    "outputs": 2,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 850,
+    "y": 320,
+    "wires": [
+      [
+        "mqtt-command-out"
+      ],
+      [
+        "monitor-out"
+      ]
+    ]
+  },
+  {
+    "id": "mqtt-command-out",
+    "type": "mqtt out",
+    "z": "bookcycle-routing",
+    "name": "Wokwi commands (no retain)",
+    "topic": "",
+    "qos": "1",
+    "retain": "false",
+    "respTopic": "",
+    "contentType": "",
+    "userProps": "",
+    "correl": "",
+    "expiry": "",
+    "broker": "broker-config",
+    "x": 1120,
+    "y": 300,
+    "wires": []
+  },
+  {
+    "id": "catch-dispatch",
+    "z": "bookcycle-routing",
+    "type": "catch",
+    "name": "Dispatch HTTP failure",
+    "scope": [
+      "api-dispatch"
+    ],
+    "uncaught": false,
+    "x": 280,
+    "y": 390,
+    "wires": [
+      [
+        "dispatch-error"
+      ]
+    ]
+  },
+  {
+    "id": "dispatch-error",
+    "z": "bookcycle-routing",
+    "type": "function",
+    "name": "Release poll after error",
+    "func": "flow.set(\"dispatchBusy\",false); node.warn(\"Backend dispatch transport error\"); return null;",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 520,
+    "y": 390,
+    "wires": [
+      []
+    ]
+  },
+  {
+    "id": "monitor-out",
+    "type": "link out",
+    "z": "bookcycle-routing",
+    "name": "Accepted monitor observations",
+    "mode": "link",
+    "links": [
+      "monitor-in"
+    ],
+    "x": 1195,
+    "y": 160,
+    "wires": []
+  },
+  {
+    "id": "bookcycle-monitoring",
+    "type": "tab",
+    "label": "04 · ThingsBoard monitoring",
+    "disabled": false,
+    "info": "BookCycle IoT virtual locker only."
+  },
+  {
+    "id": "monitor-in",
+    "type": "link in",
+    "z": "bookcycle-monitoring",
+    "name": "Accepted observations",
+    "links": [
+      "monitor-out"
+    ],
+    "x": 95,
+    "y": 100,
+    "wires": [
+      [
+        "prepare-tb"
+      ]
+    ]
+  },
+  {
+    "id": "prepare-tb",
+    "z": "bookcycle-monitoring",
+    "type": "function",
+    "name": "Build ThingsBoard telemetry",
+    "func": "\n// Monitoring is one-way: never feed platform errors into the locker controller.\nconst o = msg.payload;\nif (!o || o.locker_id !== \"L01\") return null;\nconst host = env.get(\"THINGSBOARD_URL\");\nconst token = env.get(\"THINGSBOARD_DEVICE_TOKEN\");\nif (!host || !token) { node.status({fill:\"grey\",shape:\"ring\",text:\"not configured\"}); return null; }\nif (!(host.startsWith(\"https://\") || /^http:\\/\\/(localhost|127\\.0\\.0\\.1)(:\\d+)?$/.test(host))) {\n    node.warn(\"ThingsBoard requires HTTPS except local testing\"); return null;\n}\nconst values = {\n    locker_id:o.locker_id, online:o.online, health:o.health, available:o.available,\n    door:o.door, presence:o.presence, sensor_valid:o.valid, alert:o.alert,\n    operation:o.operation, lock_commanded:o.lock_commanded,\n    boot_id:o.boot_id, session_id:o.session_id, seq:o.seq\n};\nif (o.valid && o.online && Number.isFinite(o.distance_cm)) values.distance_cm = o.distance_cm;\nconst data = {ts:o.online ? o.received_at : Date.now(), values};\nreturn {_tbData:data, _tbTry:0, url:host.replace(/\\/$/,\"\")+\"/api/v1/\"+encodeURIComponent(token)+\"/telemetry\",\n    headers:{\"Content-Type\":\"application/json\"}, payload:data, requestTimeout:3000};\n",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 315,
+    "y": 100,
+    "wires": [
+      [
+        "tb-http"
+      ]
+    ]
+  },
+  {
+    "id": "tb-http",
+    "z": "bookcycle-monitoring",
+    "type": "http request",
+    "name": "POST device telemetry",
+    "method": "POST",
+    "ret": "txt",
+    "paytoqs": "ignore",
+    "url": "",
+    "tls": "",
+    "persist": false,
+    "proxy": "",
+    "insecureHTTPParser": false,
+    "authType": "",
+    "senderr": false,
+    "headers": [],
+    "x": 560,
+    "y": 100,
+    "wires": [
+      [
+        "tb-result"
+      ]
+    ]
+  },
+  {
+    "id": "tb-result",
+    "z": "bookcycle-monitoring",
+    "type": "function",
+    "name": "Status & bounded retry",
+    "func": "\n// Retry once at most; never log the URL because it contains the access token.\nif (msg.statusCode >= 200 && msg.statusCode < 300) {\n    if (flow.get(\"tbGap\")) node.warn(\"ThingsBoard restored; monitor history may contain a gap\");\n    flow.set(\"tbGap\",false);\n    node.status({fill:\"green\",shape:\"dot\",text:\"monitoring\"});\n    return [null,null];\n}\nflow.set(\"tbGap\",true);\nnode.status({fill:\"red\",shape:\"ring\",text:\"stale\"});\nnode.warn(\"ThingsBoard telemetry failed: \" + (msg.statusCode || \"transport\"));\nif (msg._tbTry !== 0 || !msg._tbData || (msg.statusCode >= 400 && msg.statusCode < 500 && msg.statusCode !== 429)) return [null,null];\nconst host=env.get(\"THINGSBOARD_URL\"),token=env.get(\"THINGSBOARD_DEVICE_TOKEN\");\nif (!host || !token) return [null,null];\nreturn [{_tbData:msg._tbData,_tbTry:1,url:host.replace(/\\/$/,\"\")+\"/api/v1/\"+encodeURIComponent(token)+\"/telemetry\",\n    headers:{\"Content-Type\":\"application/json\"},payload:msg._tbData,requestTimeout:3000},null];\n",
+    "outputs": 2,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 805,
+    "y": 100,
+    "wires": [
+      [
+        "tb-delay"
+      ],
+      []
+    ]
+  },
+  {
+    "id": "tb-delay",
+    "type": "delay",
+    "z": "bookcycle-monitoring",
+    "name": "Retry after 2 seconds",
+    "pauseType": "delay",
+    "timeout": "2",
+    "timeoutUnits": "seconds",
+    "rate": "1",
+    "nbRateUnits": "1",
+    "rateUnits": "second",
+    "randomFirst": "1",
+    "randomLast": "5",
+    "randomUnits": "seconds",
+    "drop": false,
+    "allowrate": false,
+    "outputs": 1,
+    "x": 560,
+    "y": 180,
+    "wires": [
+      [
+        "tb-http"
+      ]
+    ]
+  },
+  {
+    "id": "tb-catch",
+    "z": "bookcycle-monitoring",
+    "type": "catch",
+    "name": "ThingsBoard HTTP failure",
+    "scope": [
+      "tb-http"
+    ],
+    "uncaught": false,
+    "x": 320,
+    "y": 240,
+    "wires": [
+      [
+        "tb-result"
+      ]
+    ]
+  }
+]
