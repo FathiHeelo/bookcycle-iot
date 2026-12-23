@@ -1,0 +1,280 @@
+{
+  "version": 1,
+  "author": "BookCycle IoT Team",
+  "editor": "wokwi",
+  "parts": [
+    {
+      "type": "wokwi-esp32-devkit-v1",
+      "id": "esp",
+      "top": 0,
+      "left": 0,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-hc-sr04",
+      "id": "distance",
+      "top": -175,
+      "left": 20,
+      "attrs": {
+        "distance": "35"
+      }
+    },
+    {
+      "type": "wokwi-servo",
+      "id": "latch",
+      "top": 45,
+      "left": 254,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-slide-switch",
+      "id": "door",
+      "top": -80,
+      "left": -192,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-pushbutton",
+      "id": "access",
+      "top": 45,
+      "left": -188,
+      "attrs": {
+        "color": "blue",
+        "label": "SCAN / ACCESS"
+      }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "green",
+      "top": 225,
+      "left": -110,
+      "attrs": {
+        "color": "green",
+        "label": "AVAILABLE"
+      }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "red",
+      "top": 225,
+      "left": 6,
+      "attrs": {
+        "color": "red",
+        "label": "OCCUPIED / ALERT"
+      }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "rg",
+      "top": 170,
+      "left": -128,
+      "rotate": 90,
+      "attrs": {
+        "value": "220"
+      }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "rr",
+      "top": 170,
+      "left": -12,
+      "rotate": 90,
+      "attrs": {
+        "value": "220"
+      }
+    },
+    {
+      "type": "wokwi-buzzer",
+      "id": "buzzer",
+      "top": 234,
+      "left": 201,
+      "attrs": {
+        "volume": "0.15"
+      }
+    }
+  ],
+  "connections": [
+    [
+      "esp:VIN",
+      "distance:VCC",
+      "red",
+      [
+        "h-20",
+        "v-190"
+      ]
+    ],
+    [
+      "esp:GND.1",
+      "distance:GND",
+      "black",
+      [
+        "h20",
+        "v-140"
+      ]
+    ],
+    [
+      "esp:D19",
+      "distance:TRIG",
+      "orange",
+      [
+        "h65",
+        "v-175"
+      ]
+    ],
+    [
+      "esp:D23",
+      "distance:ECHO",
+      "purple",
+      [
+        "h85",
+        "v-190"
+      ]
+    ],
+    [
+      "esp:D18",
+      "latch:PWM",
+      "orange",
+      [
+        "h55",
+        "v22"
+      ]
+    ],
+    [
+      "esp:VIN",
+      "latch:V+",
+      "red",
+      [
+        "h-45",
+        "v230",
+        "h205"
+      ]
+    ],
+    [
+      "esp:GND.1",
+      "latch:GND",
+      "black",
+      [
+        "h100",
+        "v25"
+      ]
+    ],
+    [
+      "esp:D25",
+      "door:2",
+      "blue",
+      [
+        "h-57",
+        "v-80"
+      ]
+    ],
+    [
+      "esp:GND.2",
+      "door:1",
+      "black",
+      [
+        "h-100",
+        "v-115"
+      ]
+    ],
+    [
+      "esp:D26",
+      "access:1.l",
+      "blue",
+      [
+        "h-124"
+      ]
+    ],
+    [
+      "esp:GND.2",
+      "access:2.l",
+      "black",
+      [
+        "h-85",
+        "v42"
+      ]
+    ],
+    [
+      "esp:D21",
+      "rg:1",
+      "green",
+      [
+        "h35",
+        "v222",
+        "h-185"
+      ]
+    ],
+    [
+      "rg:2",
+      "green:A",
+      "green",
+      []
+    ],
+    [
+      "green:C",
+      "esp:GND.2",
+      "black",
+      [
+        "v16",
+        "h-40",
+        "v-185"
+      ]
+    ],
+    [
+      "esp:D22",
+      "rr:1",
+      "red",
+      [
+        "h50",
+        "v185",
+        "h-125"
+      ]
+    ],
+    [
+      "rr:2",
+      "red:A",
+      "red",
+      []
+    ],
+    [
+      "red:C",
+      "esp:GND.2",
+      "black",
+      [
+        "v25",
+        "h-160",
+        "v-220"
+      ]
+    ],
+    [
+      "esp:D27",
+      "buzzer:2",
+      "purple",
+      [
+        "h-35",
+        "v220",
+        "h250"
+      ]
+    ],
+    [
+      "buzzer:1",
+      "esp:GND.1",
+      "black",
+      [
+        "v36",
+        "h-90",
+        "v-240"
+      ]
+    ],
+    [
+      "esp:TX0",
+      "$serialMonitor:RX",
+      ""
+    ],
+    [
+      "esp:RX0",
+      "$serialMonitor:TX",
+      ""
+    ]
+  ],
+  "dependencies": {}
+}
