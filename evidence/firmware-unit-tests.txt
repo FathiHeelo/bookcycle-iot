@@ -1,0 +1,9 @@
+PASS deposit, wrong intent, concurrent access
+PASS pickup
+PASS threshold, return to normal, no change
+PASS timeout requires explicit review
+PASS sustained sensor fault and transient grace
+PASS interrupted operation requires matching reviewed snapshot
+PASS inventory mismatch
+PASS reboot starts unsynced; door must be closed
+PASS invalid completion never confirms deposit
