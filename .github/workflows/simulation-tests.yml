@@ -1,0 +1,22 @@
+name: Simulation tests
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npm run flows
+      - run: git diff --exit-code -- node-red/flows.json node-red/flows.stage03.json
+      - run: npm test
+      - run: g++ -std=c++17 -Wall -Wextra -pedantic firmware/tests/locker_logic_test.cpp -o /tmp/locker-test && /tmp/locker-test
+      - run: npm run test:integration
