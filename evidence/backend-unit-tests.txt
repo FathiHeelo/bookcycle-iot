@@ -1,0 +1,25 @@
+
+> bookcycle-iot-demo@1.0.0 test
+> node --test tests/*.test.mjs
+
+✔ normal deposit then collection; idempotent request and completion (178.021108ms)
+✔ two students request one locker: exactly one accepted (18.456032ms)
+✔ no change leaves draft unpublished and pickup listing published (82.88748ms)
+✔ missing door sequence cannot commit (9.498346ms)
+✔ gap during active operation keeps pending for review (10.398121ms)
+✔ heartbeat timeout prevents access; fresh sync restores it (12.54716ms)
+✔ gateway timeout and MQTT loss during operation keep review (48.476073ms)
+✔ device reboot rejects old session and preserves active operation (15.346628ms)
+✔ sensor invalid, unexpected occupancy, and review require confirmed snapshot (34.763214ms)
+✔ ack loss times out, no repeated command (13.143729ms)
+✔ invalid sensor JSON and mock identity rejected (3.081111ms)
+✔ backend restart preserves ambiguous operation in SQLite (79.783164ms)
+✔ manual recovery records explicit reviewed completion once (11.052973ms)
+ℹ tests 13
+ℹ suites 0
+ℹ pass 13
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1463.936412

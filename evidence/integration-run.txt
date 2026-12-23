@@ -1,0 +1,15 @@
+
+> bookcycle-iot-demo@1.0.0 test:integration
+> node --test tests/integration/*.test.mjs
+
+PASS actual MQTT/Node-RED round-trip, deposit, simultaneous pickup, collection, HTTP monitor outage/restore
+PASS Node-RED stopped: backend marked device offline/unavailable
+✔ real local MQTT broker + Node-RED + SQLite API + ThingsBoard HTTP fixture (9831.727996ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 10099.989431

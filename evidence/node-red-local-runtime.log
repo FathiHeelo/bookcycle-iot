@@ -1,0 +1,39 @@
+24 Dec 00:24:38 - [info] 
+
+Welcome to Node-RED
+===================
+
+24 Dec 00:24:38 - [info] Node-RED version: v5.0.12
+24 Dec 00:24:38 - [info] Node.js  version: v24.24.0
+24 Dec 00:24:38 - [info] Linux 6.18.64 x64 LE
+24 Dec 00:24:39 - [info] Loading palette nodes
+24 Dec 00:24:40 - [info] Context store  : 'default' [module=memory]
+24 Dec 00:24:40 - [info] User directory : /tmp/bookcycle-flow-Vcu5Bg/node-red
+24 Dec 00:24:40 - [warn] Projects disabled : set editorTheme.projects.enabled=true to enable
+24 Dec 00:24:40 - [info] Flows file     : /workspace/scratch/f157d664f488/output/bookcycle-github/node-red/flows.json
+BOOKCYCLE_NODE_RED_READY
+24 Dec 00:24:40 - [warn] 
+
+---------------------------------------------------------------------
+Your flow credentials file is encrypted using a system-generated key.
+
+If the system-generated key is lost for any reason, your credentials
+file will not be recoverable, you will have to delete it and re-enter
+your credentials.
+
+You should set your own key using the 'credentialSecret' option in
+your settings file. Node-RED will then re-encrypt your credentials
+file using your chosen key the next time you deploy a change.
+---------------------------------------------------------------------
+
+24 Dec 00:24:40 - [warn] Encrypted credentials not found
+24 Dec 00:24:40 - [info] Starting flows
+24 Dec 00:24:40 - [info] Started flows
+24 Dec 00:24:40 - [info] [mqtt-broker:BookCycle simulation broker] Connected to broker: mqtt://127.0.0.1:44165
+24 Dec 00:24:42 - [warn] [function:Status & bounded retry] ThingsBoard telemetry failed: 503
+24 Dec 00:24:42 - [warn] [function:Status & bounded retry] ThingsBoard telemetry failed: 503
+24 Dec 00:24:42 - [warn] [function:Status & bounded retry] ThingsBoard telemetry failed: 503
+24 Dec 00:24:42 - [warn] [function:Status & bounded retry] ThingsBoard restored; monitor history may contain a gap
+24 Dec 00:24:44 - [info] Stopping flows
+24 Dec 00:24:44 - [info] [mqtt-broker:BookCycle simulation broker] Disconnected from broker: mqtt://127.0.0.1:44165
+24 Dec 00:24:44 - [info] Stopped flows

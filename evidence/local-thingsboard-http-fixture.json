@@ -1,0 +1,307 @@
+{
+  "requests": [
+    {
+      "ts": 1798064681258,
+      "values": {
+        "locker_id": "L01",
+        "online": false,
+        "health": "OFFLINE",
+        "available": false,
+        "door": "UNKNOWN",
+        "presence": "UNKNOWN",
+        "sensor_valid": false,
+        "alert": false,
+        "operation": "IDLE",
+        "lock_commanded": "UNKNOWN",
+        "boot_id": 0,
+        "session_id": 0,
+        "seq": 0
+      }
+    },
+    {
+      "ts": 1798064681468,
+      "values": {
+        "locker_id": "L01",
+        "online": false,
+        "health": "OFFLINE",
+        "available": false,
+        "door": "CLOSED",
+        "presence": "EMPTY",
+        "sensor_valid": true,
+        "alert": false,
+        "operation": "IDLE",
+        "lock_commanded": "LOCKED",
+        "boot_id": 123,
+        "session_id": 456,
+        "seq": 1
+      }
+    },
+    {
+      "ts": 1798064681469,
+      "values": {
+        "locker_id": "L01",
+        "online": true,
+        "health": "SYNCING",
+        "available": false,
+        "door": "CLOSED",
+        "presence": "EMPTY",
+        "sensor_valid": true,
+        "alert": false,
+        "operation": "IDLE",
+        "lock_commanded": "LOCKED",
+        "boot_id": 123,
+        "session_id": 456,
+        "seq": 2,
+        "distance_cm": 35
+      }
+    },
+    {
+      "ts": 1798064681469,
+      "values": {
+        "locker_id": "L01",
+        "online": true,
+        "health": "SYNCING",
+        "available": false,
+        "door": "CLOSED",
+        "presence": "EMPTY",
+        "sensor_valid": true,
+        "alert": false,
+        "operation": "IDLE",
+        "lock_commanded": "LOCKED",
+        "boot_id": 123,
+        "session_id": 456,
+        "seq": 2,
+        "distance_cm": 35
+      }
+    },
+    {
+      "ts": 1798064681469,
+      "values": {
+        "locker_id": "L01",
+        "online": true,
+        "health": "SYNCING",
+        "available": false,
+        "door": "CLOSED",
+        "presence": "EMPTY",
+        "sensor_valid": true,
+        "alert": false,
+        "operation": "IDLE",
+        "lock_commanded": "LOCKED",
+        "boot_id": 123,
+        "session_id": 456,
+        "seq": 3,
+        "distance_cm": 35
+      }
+    },
+    {
+      "ts": 1798064681731,
+      "values": {
+        "locker_id": "L01",
+        "online": true,
+        "health": "HEALTHY",
+        "available": true,
+        "door": "CLOSED",
+        "presence": "EMPTY",
+        "sensor_valid": true,
+        "alert": false,
+        "operation": "IDLE",
+        "lock_commanded": "LOCKED",
+        "boot_id": 123,
+        "session_id": 456,
+        "seq": 4,
+        "distance_cm": 35
+      }
+    },
+    {
+      "ts": 1798064681731,
+      "values": {
+        "locker_id": "L01",
+        "online": true,
+        "health": "HEALTHY",
+        "available": false,
+        "door": "CLOSED",
+        "presence": "EMPTY",
+        "sensor_valid": true,
+        "alert": false,
+        "operation": "DEPOSIT",
+        "lock_commanded": "LOCKED",
+        "boot_id": 123,
+        "session_id": 456,
+        "seq": 4,
+        "distance_cm": 35
+      }
+    },
+    {
+      "ts": 1798064681731,
+      "values": {
+        "locker_id": "L01",
+        "online": true,
+        "health": "HEALTHY",
+        "available": false,
+        "door": "CLOSED",
+        "presence": "EMPTY",
+        "sensor_valid": true,
+        "alert": false,
+        "operation": "DEPOSIT",
+        "lock_commanded": "LOCKED",
+        "boot_id": 123,
+        "session_id": 456,
+        "seq": 5,
+        "distance_cm": 35
+      }
+    },
+    {
+      "ts": 1798064682236,
+      "values": {
+        "locker_id": "L01",
+        "online": true,
+        "health": "HEALTHY",
+        "available": false,
+        "door": "CLOSED",
+        "presence": "EMPTY",
+        "sensor_valid": true,
+        "alert": false,
+        "operation": "DEPOSIT",
+        "lock_commanded": "UNLOCKED",
+        "boot_id": 123,
+        "session_id": 456,
+        "seq": 6,
+        "distance_cm": 35
+      }
+    },
+    {
+      "ts": 1798064682430,
+      "values": {
+        "locker_id": "L01",
+        "online": true,
+        "health": "HEALTHY",
+        "available": false,
+        "door": "CLOSED",
+        "presence": "PRESENT",
+        "sensor_valid": true,
+        "alert": false,
+        "operation": "IDLE",
+        "lock_commanded": "LOCKED",
+        "boot_id": 123,
+        "session_id": 456,
+        "seq": 10,
+        "distance_cm": 8
+      }
+    },
+    {
+      "ts": 1798064683244,
+      "values": {
+        "locker_id": "L01",
+        "online": true,
+        "health": "HEALTHY",
+        "available": false,
+        "door": "CLOSED",
+        "presence": "PRESENT",
+        "sensor_valid": true,
+        "alert": false,
+        "operation": "IDLE",
+        "lock_commanded": "LOCKED",
+        "boot_id": 123,
+        "session_id": 456,
+        "seq": 11,
+        "distance_cm": 8
+      }
+    },
+    {
+      "ts": 1798064683244,
+      "values": {
+        "locker_id": "L01",
+        "online": true,
+        "health": "HEALTHY",
+        "available": true,
+        "door": "CLOSED",
+        "presence": "PRESENT",
+        "sensor_valid": true,
+        "alert": false,
+        "operation": "IDLE",
+        "lock_commanded": "LOCKED",
+        "boot_id": 123,
+        "session_id": 456,
+        "seq": 12,
+        "distance_cm": 8
+      }
+    },
+    {
+      "ts": 1798064683244,
+      "values": {
+        "locker_id": "L01",
+        "online": true,
+        "health": "HEALTHY",
+        "available": false,
+        "door": "CLOSED",
+        "presence": "PRESENT",
+        "sensor_valid": true,
+        "alert": false,
+        "operation": "PICKUP",
+        "lock_commanded": "LOCKED",
+        "boot_id": 123,
+        "session_id": 456,
+        "seq": 13,
+        "distance_cm": 8
+      }
+    },
+    {
+      "ts": 1798064684218,
+      "values": {
+        "locker_id": "L01",
+        "online": true,
+        "health": "HEALTHY",
+        "available": false,
+        "door": "CLOSED",
+        "presence": "PRESENT",
+        "sensor_valid": true,
+        "alert": false,
+        "operation": "PICKUP",
+        "lock_commanded": "UNLOCKED",
+        "boot_id": 123,
+        "session_id": 456,
+        "seq": 14,
+        "distance_cm": 8
+      }
+    },
+    {
+      "ts": 1798064684266,
+      "values": {
+        "locker_id": "L01",
+        "online": true,
+        "health": "HEALTHY",
+        "available": false,
+        "door": "OPEN",
+        "presence": "PRESENT",
+        "sensor_valid": true,
+        "alert": false,
+        "operation": "PICKUP",
+        "lock_commanded": "UNLOCKED",
+        "boot_id": 123,
+        "session_id": 456,
+        "seq": 15,
+        "distance_cm": 8
+      }
+    },
+    {
+      "ts": 1798064684300,
+      "values": {
+        "locker_id": "L01",
+        "online": true,
+        "health": "HEALTHY",
+        "available": false,
+        "door": "CLOSED",
+        "presence": "EMPTY",
+        "sensor_valid": true,
+        "alert": false,
+        "operation": "PICKUP",
+        "lock_commanded": "UNLOCKED",
+        "boot_id": 123,
+        "session_id": 456,
+        "seq": 16,
+        "distance_cm": 35
+      }
+    }
+  ],
+  "failedRequests": 3
+}
